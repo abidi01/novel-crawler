@@ -1,0 +1,18 @@
+{
+  "name": "novel-epub-crawler",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop novel crawler that merges chapter pages and exports EPUB files.",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node scripts/check-syntax.js",
+    "playwright:install": "playwright install chromium"
+  },
+  "dependencies": {
+    "electron": "^31.7.7",
+    "jszip": "^3.10.1",
+    "playwright": "^1.45.3"
+  },
+  "devDependencies": {}
+}

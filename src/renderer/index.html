@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小说文档爬虫</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="workspace">
+      <div class="topbar">
+        <div>
+          <h1>小说文档爬虫</h1>
+          <p id="statusText">输入小说页或目录页，选择导出位置后开始。</p>
+        </div>
+        <button id="authButton" class="ghost" title="打开浏览器完成登录或验证码">登录/验证</button>
+      </div>
+
+      <form id="crawlForm" class="control-panel">
+        <div class="field">
+          <span>小说网址</span>
+          <div id="urlList" class="url-list">
+            <div class="url-row is-idle" data-url-row>
+              <input id="urlInput" type="url" required placeholder="https://www.whtouch.com/63719.html">
+              <button id="addUrlButton" type="button" class="icon-button url-action" title="添加小说网址" aria-label="添加小说网址">+</button>
+              <span class="url-status">等待</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>导出目录</span>
+          <div class="path-picker">
+            <input id="outputInput" type="text" readonly placeholder="默认保存到下载目录">
+            <button id="chooseOutputButton" type="button" class="icon-button" title="选择导出目录">...</button>
+          </div>
+        </label>
+
+        <div class="settings-row">
+          <div class="settings-group">
+            <label class="select-field">
+              <span>导出格式</span>
+              <select id="formatSelect">
+                <option value="epub" selected>EPUB</option>
+                <option value="docx">Word</option>
+                <option value="txt">TXT</option>
+              </select>
+            </label>
+            <label class="check-field highlight-field">
+              <input id="testModeInput" type="checkbox">
+              <strong>开启测试模式 (详细日志)</strong>
+            </label>
+          </div>
+          <div class="settings-group scraper-api-group">
+            <label class="check-field scraper-toggle">
+              <input id="useScraperApiInput" type="checkbox">
+              <strong>使用 ScraperAPI 加速</strong>
+            </label>
+            <label class="text-field scraper-key">
+              <input id="scraperApiKeyInput" type="text" placeholder="输入你的 ScraperAPI Key（可选）">
+            </label>
+            <label class="check-field scraper-render">
+              <input id="scraperRenderInput" type="checkbox">
+              <span>开启渲染 (消耗5x额度)</span>
+            </label>
+          </div>
+          <label class="check-field">
+            <input id="retryFailedInput" type="checkbox" checked>
+            <span>重试失败章节</span>
+          </label>
+          <label class="number-field">
+            <span>并发章节</span>
+            <input id="concurrencyInput" type="number" min="1" max="8" step="1" value="3">
+          </label>
+          <label class="number-field">
+            <span>抓取间隔</span>
+            <input id="delayInput" type="number" min="500" step="100" value="1200">
+            <span>毫秒</span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="startButton" type="submit" class="primary">开始抓取</button>
+          <button id="pauseButton" type="button" class="secondary">暂停</button>
+          <button id="resumeButton" type="button" class="secondary">继续</button>
+          <button id="cancelButton" type="button" class="danger">取消</button>
+        </div>
+      </form>
+
+      <section class="search-panel" aria-labelledby="searchTitle">
+        <div class="panel-heading">
+          <div>
+            <h2 id="searchTitle">查小说</h2>
+            <p>按真实有效章节数排序候选网站。</p>
+          </div>
+        </div>
+
+        <form id="searchForm" class="search-form">
+          <label class="field search-query-field">
+            <span>小说名</span>
+            <input id="searchQueryInput" type="search" placeholder="例如：主管的罪人寻回计划" autocomplete="off">
+          </label>
+          <label class="field search-limit-field">
+            <span>校验网站数</span>
+            <input id="candidateLimitInput" type="number" min="1" max="50" step="1" value="10">
+          </label>
+          <button id="searchButton" type="submit" class="primary">搜索</button>
+        </form>
+
+        <div id="searchStatus" class="search-status" aria-live="polite">默认校验前 10 个去重网站。</div>
+        <div id="searchResults" class="search-results" aria-live="polite"></div>
+      </section>
+
+      <section class="book-strip" aria-live="polite">
+        <div>
+          <span class="label">书名</span>
+          <strong id="bookTitle">未识别</strong>
+        </div>
+        <div>
+          <span class="label">解析器</span>
+          <strong id="parserName">等待开始</strong>
+        </div>
+        <div>
+          <span class="label">章节</span>
+          <strong id="chapterCount">0 / 0</strong>
+        </div>
+      </section>
+
+      <section class="progress-area">
+        <div class="progress-bar">
+          <div id="progressFill"></div>
+        </div>
+        <div id="currentChapter" class="current-line">尚未开始</div>
+      </section>
+
+      <section class="log-panel">
+        <div class="log-header">任务记录</div>
+        <div id="logList" class="log-list"></div>
+      </section>
+    </section>
+  </main>
+  <script src="./renderer.js"></script>
+</body>
+</html>
